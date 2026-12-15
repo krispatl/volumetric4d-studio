@@ -1,4 +1,6 @@
-[![Constellation Labs · Espronceda Institute of Art & Culture · Generalitat de Catalunya, Departament de Cultura](docs/media/institutions.png)](https://www.espronceda.net/constellation-lab/)
+**English** · [Català](README.ca.md)
+
+[![Laboratori Constel·lació (Constellation Labs) · Espronceda Institute of Art & Culture · Generalitat de Catalunya, Departament de Cultura](docs/media/institutions.png)](https://www.espronceda.net/constellation-lab/)
 
 ![Volumetric4D Studio · Constellation Labs at Espronceda](docs/cover.svg)
 
@@ -44,7 +46,7 @@ python -m venv .venv
 cd ..\frontend
 npm ci
 cd ..
-.\Launch Studio.ps1
+& ".\Launch Studio.ps1"
 ```
 
 Open [Studio](http://127.0.0.1:5173/capture) and check [backend health](http://127.0.0.1:8000/health). Follow the [body model setup](backend/models/README.md) for licensed SMPL-X parameters. Supply any required model weights separately, including the MediaPipe pose landmarker at `backend/app/models/pose_landmarker_full.task`.
