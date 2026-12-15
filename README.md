@@ -11,9 +11,10 @@ Record a performance, pause a gesture, and walk around it. Studio turns video in
 
 [Set up the studio](#run-the-studio) · [Capture a performance](#first-take) · [Explore the code](#inside-the-project) · [Research notes](research/NOTES.md)
 
-![One dance phrase rendered in Classic Splat, Dust and Echo](docs/media/splat-studies.gif)
+![Aimi sweeps one arm overhead in three synchronized views, Classic Splat, Dust and Echo](docs/media/splat-studies.gif)
 
-**One take, three renderings** · Watch the raised arm. Dust separates the splats into fine particles. Echo keeps two earlier poses visible as the arm falls.
+**Aimi · One take, three renderings**  
+Follow Aimi’s hand as it sweeps overhead. Classic Splat shows the gesture, Dust breaks it into particles, and Echo trails two earlier poses behind it.
 
 ## Experimental R&D at Espronceda
 
