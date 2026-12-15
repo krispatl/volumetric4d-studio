@@ -1,0 +1,66 @@
+# Core API
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+websockets==13.1
+python-multipart==0.0.9
+aiosqlite==0.20.0
+pydantic==2.9.2
+
+# Media / pipeline plumbing. GPU packages are pinned below; the separately
+# licensed SMPL-X parameter asset and local CUDA compiler are documented in
+# backend/models/README.md and backend/tools/install_cuda_toolchain.ps1.
+numpy==2.1.1
+pillow==10.4.0
+imageio-ffmpeg==0.6.0
+
+# Real matting (Environment & Matting phase, see research/REAL_INTEGRATION_LOG.md).
+# torch/torchvision are the CUDA 12.8 build (works on RTX 5060 / sm_120 with
+# driver CUDA 12.9 — install with:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# If no CUDA-capable GPU is present, plain `pip install torch torchvision`
+# (CPU build) also works with the same matting.py code, just slower.
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+opencv-python-headless==5.0.0.93
+
+# Matting model itself (PeterL1n/RobustVideoMatting, mobilenetv3 backbone) is
+# fetched at runtime via torch.hub — no extra pip package. If torch.hub's
+# GitHub download fails (network/cert issues), matting.py falls back to
+# rembg (ONNX u2net, no license gate); install it only if that fallback path
+# is actually needed:
+#   pip install rembg==2.0.59
+
+# Real pose estimation (Pose Estimation phase, see
+# research/REAL_INTEGRATION_LOG.md). MediaPipe Pose Landmarker — NOT SMPL-X
+# (gated license, see project notes) — chosen because its wheel installed
+# cleanly on this venv's Python 3.13.9 (no fallback to torchvision
+# keypointrcnn was needed). Gives 33-point 2D image-space + real-world 3D
+# ("world") landmarks per frame. Runs on CPU only in this Python/OS build
+# (no GPU delegate available), ~25-40ms/frame.
+mediapipe==1.0.1
+# The actual model weights (~9.2MB) are NOT a pip package — fetched once via:
+#   curl -L -o app/models/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+# (public, ungated Google model storage; the file is expected at
+# backend/app/models/pose_landmarker_full.task by pose_smplx.py)
+
+# Dense Per-Pixel Splatting pass (see research/REAL_INTEGRATION_LOG.md):
+# gaussian_avatar.py now imports scipy.spatial.cKDTree directly (real
+# per-frame nearest-neighbour lookups from each dense grid cell to the
+# topology proxy, for depth/orientation). scipy was already present in this
+# venv as a transitive dependency (pulled in via mediapipe's own dependency
+# chain, e.g. matplotlib) — pinning it explicitly now that it's a direct
+# import, not just relying on it staying transitively installed.
+scipy==1.18.1
+
+# Canonical human body model loader for the future high-quality optimizer.
+# This package contains code only. Separately licensed/account-gated SMPL-X
+# parameter files must be downloaded by the user from the official site and
+# placed under backend/models/smplx; see backend/models/README.md.
+smplx==0.1.28
+
+# CUDA-accelerated differentiable Gaussian rasterization for Quality mode.
+# On this RTX 5060/Windows host the extension is compiled once for sm_120 with
+# the project-local CUDA 12.8 nvcc environment; run tools/gsplat_smoke.py after
+# installing that toolchain. The runtime bootstrap is in
+# app/workers/gsplat_runtime.py.
+gsplat==1.5.3

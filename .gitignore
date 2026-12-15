@@ -1,0 +1,56 @@
+backend/.venv/
+backend/.cuda-toolkit/
+backend/.conda-pkgs/
+backend/.torch_extensions/
+backend/studio.db
+backend/studio.db-wal
+backend/studio.db-shm
+backend/.runtime/
+backend/sessions/
+# SMPL/SMPL-X parameter files are separately licensed, account-gated, and
+# must never be committed or redistributed with this project.
+backend/models/**/*.npz
+backend/models/**/*.pkl
+# Official SMPL-X UV2023 map (Meshcapade, CC BY-NC 4.0 -- non-commercial,
+# separately downloaded from the same gated account as the body model) --
+# same "never commit/redistribute a licensed asset" policy as above.
+backend/models/smplx_uv/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.DS_Store
+unity/ValidationProject/Library/
+unity/ValidationProject/Temp/
+unity/ValidationProject/Logs/
+unity/ValidationProject/Builds/
+unity/ValidationProject/.gradle-cache/
+unity/ValidationProject/UserSettings/
+unity/ValidationProject/Assets/Capture/
+.claude/
+.pytest_cache/
+*.log
+.env*
+!.env.example
+*.key
+*.pem
+*.jks
+*.keystore
+*.apk
+*.mp4
+*.mov
+*.webm
+*.4dgs
+*.bytes
+*.pt
+*.pth
+*.onnx
+*.safetensors
+FIDELITY_R5_STATUS.json
+unity/AndroidExportVisibility/
+unity/ValidationProject/.utmp/
+unity/ValidationProject/Assets/LabCaptures
+unity/ValidationProject/Assets/SingleCaptures/
+unity/ValidationProject/Assets/Generated/
+research/testdata/
+*.task

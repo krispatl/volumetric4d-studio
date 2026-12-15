@@ -1,0 +1,10 @@
+// Recover packaging of the tested Unity output without changing its scene/assets.
+// All Android task outputs are isolated on D:; the generated project stays read-only.
+def outputRoot = System.getenv('V4D_ANDROID_OUTPUT_ROOT')
+if (outputRoot == null || !outputRoot.startsWith('D:/Volumetric4D/experiments/')) {
+    throw new GradleException('V4D_ANDROID_OUTPUT_ROOT must select the dedicated D: workspace')
+}
+gradle.beforeProject { project ->
+    def name = project.path == ':' ? 'root' : project.path.substring(1).replace(':', '/')
+    project.layout.buildDirectory.set(new File(outputRoot, name))
+}

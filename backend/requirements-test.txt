@@ -1,0 +1,2 @@
+# Additional HTTP integration-test dependency; runtime requirements are unchanged.
+httpx==0.28.1

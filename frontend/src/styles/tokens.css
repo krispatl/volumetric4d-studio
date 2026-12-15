@@ -1,0 +1,37 @@
+:root {
+  --bg-0: #0a0b0f;
+  --bg-1: #12141a;
+  --bg-2: #191c24;
+  --bg-panel: rgba(255, 255, 255, 0.03);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f2f3f7;
+  --text-secondary: #9ba0ae;
+  --text-tertiary: #656b7a;
+
+  --accent-teal: #2fe6c4;
+  --accent-teal-dim: rgba(47, 230, 196, 0.16);
+  --accent-violet: #8b7bff;
+  --accent-violet-dim: rgba(139, 123, 255, 0.16);
+  --accent-gradient: linear-gradient(135deg, var(--accent-teal), var(--accent-violet));
+
+  --danger: #ff6b6b;
+  --danger-dim: rgba(255, 107, 107, 0.14);
+  --warn: #ffb84d;
+  --warn-dim: rgba(255, 184, 77, 0.14);
+  --success: #2fe6c4;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-panel: 0 20px 60px -20px rgba(0, 0, 0, 0.55);
+  --shadow-glow-teal: 0 0 40px -8px rgba(47, 230, 196, 0.35);
+  --shadow-glow-violet: 0 0 40px -8px rgba(139, 123, 255, 0.35);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+  color-scheme: dark;
+}

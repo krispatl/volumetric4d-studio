@@ -1,0 +1,86 @@
+#pragma kernel Clear
+#pragma kernel Cull
+#pragma kernel Arguments
+#pragma kernel Init
+#pragma kernel LocalSort
+#pragma kernel Merge
+#pragma kernel MergeReverse
+#include "CaptureData.hlsl"
+StructuredBuffer<uint> _Candidates;
+RWStructuredBuffer<uint> _Order,_Counters,_Args,_Dispatch;
+RWStructuredBuffer<float> _Keys;
+RWStructuredBuffer<uint> _ScratchOrder;
+RWStructuredBuffer<float> _ScratchKeys;
+uint _Count,_Capacity,_Budget,_CandidateCount,_CandidateOffset,_K,_J,_EyeInstances;
+float _Time,_Near,_WorldScale,_Orthographic;
+float4 _Focal,_ProjectionOffset;
+float4x4 _ViewLeft,_ViewRight;
+bool visible(float3 p,float radius,float4x4 view,float2 focal,float2 offset){
+ float3 v=mul(view,float4(p,1)).xyz;float depth=-v.z;
+ if(_Orthographic>.5)return depth+radius>_Near&&all(abs(focal*v.xy+offset)<1+radius*focal);
+ // Off-axis stereo projection: clip.xy = focal*view.xy - offset*depth.
+ // Conservative sphere-plane bound, including projection-center offset.
+ float2 xy=focal*v.xy-offset*depth;
+ return depth+radius>_Near&&all(abs(xy)<depth+radius*(focal+1+abs(offset)));
+}
+[numthreads(256,1,1)]
+void Clear(uint3 tid:SV_DispatchThreadID){
+ uint i=tid.x;if(i<_Capacity*2){_Order[i]=0xffffffff;_Keys[i]=3.402823e+38;}if(i<4)_Counters[i]=0;
+}
+[numthreads(256,1,1)]
+void Cull(uint3 tid:SV_DispatchThreadID){
+ if(tid.x>=_CandidateCount)return;uint i=_Candidates[_CandidateOffset+tid.x];
+ float4 a=ReadCaptureData(i*7),b=ReadCaptureData(i*7+1),c=ReadCaptureData(i*7+2),d=ReadCaptureData(i*7+3),g=ReadCaptureData(i*7+6);
+ float dt=_Time-g.z,alpha=g.y*exp(-.5*(dt/g.w)*(dt/g.w));if(alpha<1./255.)return;
+ float3 p=a.xyz+float3(a.w,b.xy)*dt;p.z=-p.z;
+ float radius=3.33*max(c.z,max(c.w,d.x))*_WorldScale;
+ if(!visible(p,radius,_ViewLeft,_Focal.xy,_ProjectionOffset.xy)&&!visible(p,radius,_ViewRight,_Focal.zw,_ProjectionOffset.zw))return;
+ uint rank;InterlockedAdd(_Counters[0],1,rank);
+ if(rank<_Capacity){_Order[rank]=i;_Order[rank+_Capacity]=i;}
+}
+[numthreads(1,1,1)]
+void Arguments(uint3 tid:SV_DispatchThreadID){
+ uint count=_Counters[0],padded=1;while(padded<min(count,_Capacity))padded*=2;
+ _Counters[1]=padded;_Counters[2]=count>_Budget;
+ _Args[0]=6;_Args[1]=count>_Budget?0:count*_EyeInstances;_Args[2]=0;_Args[3]=0;_Args[4]=0;
+ _Dispatch[0]=(padded+255)/256;_Dispatch[1]=2;_Dispatch[2]=1;
+}
+[numthreads(256,1,1)]
+void Init(uint3 tid:SV_DispatchThreadID){
+ uint rank=tid.x;if(rank>=_Counters[1])return;uint offset=tid.y*_Capacity;
+ uint i=_Order[rank+offset];if(i==0xffffffff)return;
+ float4 a=ReadCaptureData(i*7),b=ReadCaptureData(i*7+1),g=ReadCaptureData(i*7+6);float3 p=a.xyz+float3(a.w,b.xy)*(_Time-g.z);p.z=-p.z;
+ _Keys[rank+offset]=tid.y==0?mul(_ViewLeft,float4(p,1)).z:mul(_ViewRight,float4(p,1)).z;
+}
+groupshared float sharedKeys[256];
+groupshared uint sharedIds[256];
+bool less(float a,uint ai,float b,uint bi){return a<b||(a==b&&ai<bi);}
+[numthreads(256,1,1)]
+void LocalSort(uint3 tid:SV_DispatchThreadID,uint3 local:SV_GroupThreadID){
+ uint i=tid.x,o=tid.y*_Capacity,l=local.x,padded=_Counters[1];
+ sharedKeys[l]=i<padded?_Keys[o+i]:3.402823e+38;sharedIds[l]=i<padded?_Order[o+i]:0xffffffff;
+ GroupMemoryBarrierWithGroupSync();
+ for(uint k=2;k<=256;k*=2)for(uint j=k/2;j>0;j/=2){
+  uint other=l^j;
+  if(other>l){float a=sharedKeys[l],b=sharedKeys[other];uint ai=sharedIds[l],bi=sharedIds[other];
+   if(less(b,bi,a,ai)==((l&k)==0)){sharedKeys[l]=b;sharedKeys[other]=a;sharedIds[l]=bi;sharedIds[other]=ai;}}
+  GroupMemoryBarrierWithGroupSync();
+ }
+ if(i<padded){_Keys[o+i]=sharedKeys[l];_Order[o+i]=sharedIds[l];}
+}
+void MergePass(uint3 tid){
+ uint i=tid.x,n=_Counters[1],o=tid.y*_Capacity;if(i>=n)return;
+ uint base=(i/(_K*2))*(_K*2),own=(i/_K)*_K;bool right=own!=base;
+ uint other=right?base:base+_K,lo=other,hi=min(other+_K,n);
+ float key=_Keys[o+i];uint id=_Order[o+i];
+ // Lower bound for left, upper bound for right: stable even for padding IDs.
+ while(lo<hi){uint m=(lo+hi)/2;float b=_Keys[o+m];uint bi=_Order[o+m];
+  bool before=less(b,bi,key,id)||(right&&b==key&&bi==id);if(before)lo=m+1;else hi=m;}
+ uint destination=base+(i-own)+(lo-other);
+ _ScratchKeys[o+destination]=key;_ScratchOrder[o+destination]=id;
+}
+// Identical ordering, but opposite buffers bound once at load, not per pass.
+[numthreads(256,1,1)]
+void Merge(uint3 tid:SV_DispatchThreadID){MergePass(tid);}
+[numthreads(256,1,1)]
+void MergeReverse(uint3 tid:SV_DispatchThreadID){MergePass(tid);}

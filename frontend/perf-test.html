@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GaussianPlayer perf test</title>
+    <style>
+      body { background: #10131a; color: #cfd6e4; font-family: monospace; padding: 16px; }
+      #log { white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+      .stage { width: 800px; height: 600px; border: 1px solid #2a2f3a; margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <h2>GaussianPlayer real fps measurement (N=4000 / N=10000)</h2>
+    <div id="stage" class="stage"></div>
+    <div id="log">starting...</div>
+    <script type="module" src="/src/perfTest.ts"></script>
+  </body>
+</html>
