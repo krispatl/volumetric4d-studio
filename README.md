@@ -1,13 +1,19 @@
+[![Constellation Labs · Espronceda Institute of Art & Culture · Generalitat de Catalunya, Departament de Cultura](docs/media/institutions.png)](https://www.espronceda.net/constellation-lab/)
+
 ![Volumetric4D Studio · Constellation Labs at Espronceda](docs/cover.svg)
 
 # Volumetric4D Studio
 
-**A project by Constellation Labs at Espronceda**  
+**A project by Constellation Labs at [Espronceda](https://www.espronceda.net/)**  
 Creative direction and development by Kris Pilcher.
 
 Record a performance, pause a gesture, and walk around it. Studio turns video into a moving field of Gaussian splats that you can scrub in a browser or place at human scale in mixed reality.
 
 [Set up the studio](#run-the-studio) · [Capture a performance](#first-take) · [Explore the code](#inside-the-project) · [Research notes](research/NOTES.md)
+
+![One dance phrase rendered in Classic Splat, Dust and Echo](docs/media/splat-studies.gif)
+
+**One take, three renderings** · Watch the raised arm. Dust separates the splats into fine particles. Echo keeps two earlier poses visible as the arm falls.
 
 ## Experimental R&D at Espronceda
 
